@@ -13,6 +13,18 @@ this project is to Spread educational content about cyber attacks,How they actua
 - 4-bit quantization to reduce GPU memory use
 - Ask anything, Answers Anything
 
+## ⚠️ Limitations
+
+HacksterX is currently an early release, so please keep the following in mind:
+
+- **Sample model only:** The model included in this repository is a sample model, meant to demonstrate how HacksterX works. Its answers may be incomplete, inaccurate, or inconsistent.
+- **Fine-tuning coming soon:** The model will be fine-tuned very soon to improve the quality and reliability of its responses.
+- **Content-specific training coming soon:** It will also be made content-specific very soon, so it can give more focused and relevant answers, especially on coding and cybersecurity topics.
+
+Please verify important information independently, especially anything related to security, before relying on it.
+
+Stay tuned for updates, and feel free to open an issue or contribute. 🚀
+
 ## Project structure
 
 ```
