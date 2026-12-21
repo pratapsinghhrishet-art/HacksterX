@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HacksterX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --violet:#7c3aed; --pink:#ec4899; --orange:#f97316; --cyan:#22d3ee; --lime:#a3e635;
+  --grad:linear-gradient(135deg,#7c3aed 0%,#ec4899 55%,#f97316 100%);
+  --display:"Space Grotesk",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#0d0b1a; --side:#120f24; --card:#1a1633; --card2:#221d42; --line:#2c2654;
+  --text:#ece9ff; --muted:#9a94c7; --bot:#181431; --codebg:#0a0817;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;overflow:hidden;
+  background-image:radial-gradient(600px 400px at 85% -5%,rgba(236,72,153,.18),transparent 70%),radial-gradient(500px 400px at 10% 105%,rgba(124,58,237,.2),transparent 70%)}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* sidebar */
+#side{width:272px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px;gap:12px;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;color:#fff;font:700 18px var(--display)}
+.brand b{font:700 20px var(--display);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#newBtn{background:var(--grad);color:#fff;padding:11px;border-radius:12px;font-weight:600;display:flex;justify-content:center;gap:8px;transition:transform .15s,filter .15s}
+#newBtn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+#list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.item{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;color:var(--muted);cursor:pointer;border-left:3px solid transparent}
+.item:hover{background:var(--card)}
+.item.on{background:var(--card2);color:var(--text);border-left-color:var(--pink)}
+.item span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .del{opacity:0;color:var(--muted);padding:2px 6px;border-radius:6px}
+.item:hover .del,.item.on .del{opacity:1}
+.item .del:hover{background:rgba(239,68,68,.2);color:#f87171}
+.foot{display:flex;gap:8px}
+.foot button{flex:1;padding:9px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.foot button:hover{color:var(--text);border-color:var(--violet)}
+
+/* main */
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#top{display:none;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+#top b{font:700 18px var(--display)}
+#menu{font-size:22px;padding:2px 8px;border-radius:8px}
+#scroll{flex:1;overflow-y:auto;scroll-behavior:smooth}
+#msgs{max-width:780px;margin:0 auto;padding:24px 18px 12px;display:flex;flex-direction:column;gap:22px}
+
+/* welcome */
+.welcome{text-align:center;padding:9vh 0 0}
+.welcome .logo{width:64px;height:64px;border-radius:20px;font-size:34px;margin:0 auto 18px}
+.welcome h1{font:700 clamp(34px,6vw,54px) var(--display);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-1px}
+.welcome p{color:var(--muted);margin:10px 0 28px;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;text-align:left}
+.sg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--c);transition:transform .15s,box-shadow .15s}
+.sg:hover{transform:translateY(-3px);box-shadow:0 10px 26px -10px var(--c)}
+.sg i{font-style:normal;font-size:22px}
+.sg b{font-weight:600}
+.sg small{color:var(--muted);font-size:13px;line-height:1.4}
+
+.notice{max-width:560px;margin:0 auto;text-align:left;background:var(--card);border:1.5px solid var(--orange);border-radius:16px;padding:16px 18px;box-shadow:0 10px 30px -14px var(--orange)}
+.notice b{font:700 16px var(--display);color:var(--orange)}
+.welcome .notice p{color:var(--text);font-size:14px;line-height:1.6;margin:8px 0 0}
+/* messages */
+.row{display:flex;gap:12px;align-items:flex-start;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--display);color:#fff}
+.row.bot .av{background:var(--grad)}
+.row.user .av{background:linear-gradient(135deg,#06b6d4,#3b82f6)}
+.row.user{flex-direction:row-reverse}
+.bub{min-width:0;max-width:100%}
+.row.user .bub{max-width:80%}
+.row.user .bub{background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;padding:10px 15px;border-radius:18px 4px 18px 18px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+.row.bot .bub{background:var(--bot);border:1px solid var(--line);padding:12px 16px;border-radius:4px 18px 18px 18px;line-height:1.65;word-wrap:break-word}
+.bub p+p,.bub p+ul,.bub p+ol,.bub ul+p,.bub ol+p,.bub .code+p,.bub p+.code{margin-top:10px}
+.bub ul,.bub ol{padding-left:22px}
+.bub h2,.bub h3,.bub h4{font-family:var(--display);margin:12px 0 6px}
+.bub a{color:var(--cyan)}
+.bub code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:.9em;color:var(--pink)}
+.code{background:var(--codebg);border-radius:12px;overflow:hidden;margin:10px 0;border:1px solid var(--line)}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:#2a2350;color:#c9c2ff;font-size:12px}
+.cp{color:#c9c2ff;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.08);font-size:12px}
+.cp:hover{background:rgba(255,255,255,.18)}
+.code pre{padding:12px;overflow-x:auto}
+.code code{background:none;color:#e6e1ff;padding:0;font:13px/1.55 ui-monospace,Consolas,monospace}
+.acts{display:flex;gap:4px;margin-top:6px}
+.acts button{font-size:12px;color:var(--muted);padding:4px 9px;border-radius:8px}
+.acts button:hover{background:var(--card2);color:var(--text)}
+.dots{display:inline-flex;gap:5px;padding:6px 0}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--grad);animation:bn 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bn{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+
+/* composer */
+#comp{max-width:780px;width:100%;margin:0 auto;padding:6px 18px 14px}
+.box{display:flex;align-items:flex-end;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:8px 8px 8px 16px;transition:border-color .2s,box-shadow .2s}
+.box:focus-within{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.15)}
+#inp{flex:1;resize:none;border:none;outline:none;background:none;color:var(--text);font:inherit;line-height:1.5;max-height:180px;padding:7px 0}
+#inp::placeholder{color:var(--muted)}
+#go{width:40px;height:40px;border-radius:50%;background:var(--grad);color:#fff;font-size:18px;display:grid;place-items:center;transition:transform .15s}
+#go:hover{transform:scale(1.08)}
+#go.stop{background:#ef4444}
+.note{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+
+@media(max-width:760px){
+  #side{position:fixed;z-index:20;height:100%;transform:translateX(-100%)}
+  #side.open{transform:none}
+  #top{display:flex}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><b>HacksterX</b></div>
+  <button id="newBtn" type="button">+ New chat</button>
+  <div id="list"></div>
+  <div class="foot">
+    <button id="clear" type="button">Clear all</button>
+  </div>
+</aside>
+
+<div id="main">
+  <div id="top"><button id="menu" type="button" aria-label="Open chats">☰</button><b>HacksterX</b></div>
+  <div id="scroll"><div id="msgs"></div></div>
+  <div id="comp">
+    <div class="box">
+      <textarea id="inp" rows="1" placeholder="Message HacksterX..." aria-label="Message"></textarea>
+      <button id="go" type="button" aria-label="Send">➤</button>
+    </div>
+    <div class="note">HacksterX can make mistakes. Check important info.</div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const msgsEl = $("#msgs"), scrollEl = $("#scroll"), inp = $("#inp"), go = $("#go");
+let chats = [], cur = null, busy = false, ctrl = null;
+
+async function load(){
+  try {
+    const res = await fetch("/api/chats");
+    if (!res.ok) throw new Error();
+    return await res.json();
+  } catch(e) {
+    try { return JSON.parse(localStorage.getItem("hx_chats")) || []; } catch(e2){ return []; }
+  }
+}
+let saveTimer = null;
+function save(){
+  try { localStorage.setItem("hx_chats", JSON.stringify(chats)); } catch(e){}
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    fetch("/api/chats", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(chats)
+    }).catch(() => {});
+  }, 300);
+}
+const chat = () => chats.find(c => c.id === cur);
+
+/* markdown */
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function md(src){
+  const blocks = [];
+  let s = esc(src).replace(/```(\w*)\n?([\s\S]*?)(```|$)/g, (m,l,c) => {
+    blocks.push('<div class="code"><div class="ch"><span>'+(l||"code")+'</span><button class="cp" type="button">Copy</button></div><pre><code>'+c.replace(/\n$/,"")+'</code></pre></div>');
+    return "\u0000"+(blocks.length-1)+"\u0000";
+  });
+  const out = []; let list = null;
+  const close = () => { if(list){ out.push("</"+list+">"); list = null; } };
+  for (const line of s.split("\n")) {
+    let m;
+    if ((m = /^\s*[-*] (.*)/.exec(line))) { if(list!=="ul"){ close(); out.push("<ul>"); list="ul"; } out.push("<li>"+m[1]+"</li>"); }
+    else if ((m = /^\s*\d+\. (.*)/.exec(line))) { if(list!=="ol"){ close(); out.push("<ol>"); list="ol"; } out.push("<li>"+m[1]+"</li>"); }
+    else { close(); out.push(line); }
+  }
+  close();
+  s = out.join("\n")
+    .replace(/`([^`\n]+)`/g,"<code>$1</code>")
+    .replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>")
+    .replace(/^### (.*)$/gm,"<h4>$1</h4>").replace(/^## (.*)$/gm,"<h3>$1</h3>").replace(/^# (.*)$/gm,"<h2>$1</h2>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.split(/\n{2,}/).map(p => /^\s*(<h\d|<ul|<ol|\u0000)/.test(p) ? p : "<p>"+p.replace(/\n/g,"<br>")+"</p>").join("");
+  return s.replace(/\u0000(\d+)\u0000/g, (m,i) => blocks[+i]);
+}
+
+/* sidebar */
+function renderSide(){
+  const list = $("#list"); list.textContent = "";
+  chats.forEach(c => {
+    const it = document.createElement("div");
+    it.className = "item" + (c.id === cur ? " on" : "");
+    const t = document.createElement("span"); t.textContent = c.title;
+    const d = document.createElement("button"); d.className = "del"; d.type = "button"; d.textContent = "✕"; d.setAttribute("aria-label","Delete chat");
+    d.onclick = e => { e.stopPropagation(); removeChat(c.id); };
+    it.onclick = () => { openChat(c.id); $("#side").classList.remove("open"); };
+    it.append(t, d); list.append(it);
+  });
+}
+function newChat(){
+  if (ctrl) ctrl.abort();
+  const c = chat();
+  if (c && !c.messages.length) { renderAll(); return; }
+  const n = { id: Date.now().toString(36), title: "New chat", messages: [] };
+  chats.unshift(n); cur = n.id; save(); renderAll();
+}
+function openChat(id){ if (ctrl) ctrl.abort(); cur = id; renderAll(); }
+function removeChat(id){
+  if (ctrl && id === cur) ctrl.abort();
+  chats = chats.filter(c => c.id !== id); save();
+  if (id === cur) { cur = chats[0] ? chats[0].id : null; if (!cur) return newChat(); }
+  renderAll();
+}
+
+/* messages */
+function renderWelcome(){
+  msgsEl.innerHTML = '<div class="welcome"><h1>HacksterX</h1><p>Ask anything. Learn, build and hack faster.</p>' +
+    '<div class="notice" role="note"><b>⚠️ Please read before you start</b>' +
+    '<p>HacksterX is a project built for educational purposes, to help people learn, experiment and understand how AI chatbots work. It must be used for legal work only.</p>' +
+    '<p>Do not use it for anything illegal or harmful, including breaking into systems or accounts without permission, fraud, harassment, spreading malware or violating anyone\'s privacy or rights.</p>' +
+    '<p>HacksterX can make mistakes, so please double-check important information before you rely on it.</p>' +
+    '<p>If anyone uses this chatbot for illegal purposes, the responsibility lies entirely with that user. The developer is not responsible for how the chatbot is used.</p></div></div>';
+}
+function rowEl(m, i, last){
+  const r = document.createElement("div"); r.className = "row " + (m.role === "user" ? "user" : "bot");
+  const b = document.createElement("div"); b.className = "bub";
+  if (m.role === "user") b.textContent = m.content;
+  else {
+    const body = document.createElement("div"); body.className = "body";
+    body.innerHTML = m.content ? md(m.content) : '<span class="dots"><i></i><i></i><i></i></span>';
+    b.append(body);
+    if (m.content) {
+      const a = document.createElement("div"); a.className = "acts";
+      const cp = document.createElement("button"); cp.type = "button"; cp.textContent = "Copy";
+      cp.onclick = () => { copy(m.content); cp.textContent = "Copied"; setTimeout(() => cp.textContent = "Copy", 1200); };
+      a.append(cp);
+      if (last) { const rg = document.createElement("button"); rg.type = "button"; rg.textContent = "Regenerate"; rg.onclick = regenerate; a.append(rg); }
+      b.append(a);
+    }
+  }
+  r.append(b); return r;
+}
+function renderAll(){
+  renderSide(); const c = chat();
+  if (!c || !c.messages.length) { renderWelcome(); return; }
+  msgsEl.textContent = "";
+  c.messages.forEach((m,i) => msgsEl.append(rowEl(m, i, i === c.messages.length - 1 && !busy)));
+  scrollEl.scrollTop = scrollEl.scrollHeight;
+}
+function copy(t){ try { navigator.clipboard.writeText(t); } catch(e){} }
+msgsEl.addEventListener("click", e => {
+  if (e.target.classList.contains("cp")) {
+    copy(e.target.closest(".code").querySelector("code").textContent);
+    e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy", 1200);
+  }
+});
+
+/* send / stream */
+function setBusy(v){ busy = v; go.classList.toggle("stop", v); go.textContent = v ? "■" : "➤"; go.setAttribute("aria-label", v ? "Stop" : "Send"); }
+async function send(text){
+  text = (text || "").trim(); if (!text || busy) return;
+  if (!chat()) newChat();
+  const c = chat();
+  const history = c.messages.map(m => ({ role: m.role, content: m.content }));
+  if (!c.messages.length) c.title = text.slice(0, 34);
+  c.messages.push({ role: "user", content: text });
+  await stream(c, text, history);
+}
+async function stream(c, text, history){
+  const bot = { role: "assistant", content: "" };
+  c.messages.push(bot); setBusy(true); renderAll();
+  const body = msgsEl.lastElementChild.querySelector(".body");
+  ctrl = new AbortController();
+  try {
+    const res = await fetch("/api/chat", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ message: text, history }), signal: ctrl.signal });
+    if (!res.ok) throw new Error("Server error " + res.status);
+    const rd = res.body.getReader(), dec = new TextDecoder();
+    while (true) {
+      const { done, value } = await rd.read(); if (done) break;
+      bot.content += dec.decode(value, { stream: true });
+      const near = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 120;
+      body.innerHTML = md(bot.content);
+      if (near) scrollEl.scrollTop = scrollEl.scrollHeight;
+    }
+  } catch (err) {
+    if (err.name !== "AbortError") bot.content += (bot.content ? "\n\n" : "") + "⚠️ " + err.message + ". Is the server running?";
+  }
+  if (!bot.content) c.messages.pop();
+  ctrl = null; setBusy(false); save(); renderAll();
+}
+function regenerate(){
+  const c = chat(); if (!c || busy) return;
+  if (c.messages.at(-1).role === "assistant") c.messages.pop();
+  const u = c.messages.pop(); if (!u) return;
+  const history = c.messages.map(m => ({ role: m.role, content: m.content }));
+  c.messages.push(u); stream(c, u.content, history);
+}
+
+/* wiring */
+go.onclick = () => busy ? ctrl && ctrl.abort() : (send(inp.value), inp.value = "", fit());
+inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go.onclick(); } });
+function fit(){ inp.style.height = "auto"; inp.style.height = Math.min(inp.scrollHeight, 180) + "px"; }
+inp.addEventListener("input", fit);
+$("#newBtn").onclick = () => { newChat(); $("#side").classList.remove("open"); inp.focus(); };
+$("#menu").onclick = () => $("#side").classList.toggle("open");
+$("#clear").onclick = () => { if (confirm("Delete all chats?")) { if (ctrl) ctrl.abort(); chats = []; cur = null; save(); newChat(); } };
+(async () => {
+  chats = await load();
+  cur = chats[0] ? chats[0].id : null;
+  if (!cur) newChat(); else renderAll();
+  inp.focus();
+})();
+</script>
+</body>
+</html>
