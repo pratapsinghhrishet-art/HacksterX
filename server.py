@@ -4,10 +4,16 @@ HacksterX backend — connects the custom web UI (static/index.html) to a
 local Hugging Face causal LM, streaming tokens back over HTTP.
 """
 
+import atexit
 import json
-import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import urllib.request
 from pathlib import Path
-from threading import Thread
+from threading import Event, Thread
 
 import torch
 from fastapi import FastAPI
@@ -175,39 +181,81 @@ def _running_in_colab() -> bool:
         return False
 
 
-def _start_public_tunnel(port: int) -> None:
-    """On Colab, localhost isn't reachable from your browser, so open an
-    ngrok tunnel and print a shareable public URL instead.
+def _get_cloudflared():
+    """Return a path to the cloudflared binary, downloading it if needed."""
+    found = shutil.which("cloudflared")
+    if found:
+        return found
 
-    Requires an ngrok auth token (free at https://dashboard.ngrok.com),
-    set as the NGROK_AUTH_TOKEN environment variable before running this
-    script, e.g. in a Colab cell:
-        import os
-        os.environ["NGROK_AUTH_TOKEN"] = "your-token-here"
-    """
+    local = Path(__file__).parent / "cloudflared"
+    if local.exists():
+        return str(local)
+
+    arch = {
+        "x86_64": "amd64",
+        "amd64": "amd64",
+        "aarch64": "arm64",
+        "arm64": "arm64",
+    }.get(platform.machine().lower())
+    if sys.platform != "linux" or arch is None:
+        return None
+
+    url = (
+        "https://github.com/cloudflare/cloudflared/releases/latest/download/"
+        f"cloudflared-linux-{arch}"
+    )
     try:
-        from pyngrok import ngrok
-    except ImportError:
+        print("Downloading cloudflared...")
+        urllib.request.urlretrieve(url, local)
+        local.chmod(0o755)
+    except Exception as exc:  # network error, permissions, etc.
+        print(f"Could not download cloudflared: {exc}")
+        return None
+    return str(local)
+
+
+def _start_public_tunnel(port: int) -> None:
+    """On Colab, localhost isn't reachable from your browser, so open a
+    Cloudflare Quick Tunnel and print a shareable public URL instead.
+
+    No account, login or token is needed. The URL is random and changes
+    every time the script starts.
+    """
+    binary = _get_cloudflared()
+    if not binary:
         print(
-            "Colab detected, but pyngrok isn't installed — run "
-            "`pip install pyngrok` and restart to get a public link. "
-            "Falling back to local-only access."
+            "Colab detected, but cloudflared isn't available. Install it "
+            "(https://github.com/cloudflare/cloudflared/releases) and "
+            "restart to get a public link. Falling back to local-only access."
         )
         return
 
-    token = os.environ.get("NGROK_AUTH_TOKEN")
-    if token:
-        ngrok.set_auth_token(token)
-    else:
-        print(
-            "No NGROK_AUTH_TOKEN set — ngrok's free tier may still work, "
-            "but a token avoids session limits. Get one at "
-            "https://dashboard.ngrok.com/get-started/your-authtoken"
-        )
+    proc = subprocess.Popen(
+        [binary, "tunnel", "--url", f"http://localhost:{port}", "--no-autoupdate"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    atexit.register(proc.terminate)
 
-    tunnel = ngrok.connect(port, "http")
-    print(f"\nHacksterX is live at: {tunnel.public_url}\n")
-    print("Anyone with this link can reach your chatbot — don't share it publicly.")
+    got_url = Event()
+
+    def _watch_output():
+        # Keep draining stderr for the life of the process so the pipe never fills.
+        for line in proc.stderr:
+            match = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line)
+            if match and not got_url.is_set():
+                print(f"\nHacksterX is live at: {match.group(0)}\n")
+                print(
+                    "Anyone with this link can reach your chatbot — "
+                    "don't share it publicly."
+                )
+                got_url.set()
+
+    Thread(target=_watch_output, daemon=True).start()
+
+    if not got_url.wait(timeout=30):
+        print("Tunnel didn't report a public URL within 30s; check your network.")
 
 
 if __name__ == "__main__":
