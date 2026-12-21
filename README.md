@@ -103,16 +103,10 @@ Running locally needs an NVIDIA GPU, so Colab is the easiest option if your own 
    ```python
    !pip install -q torch transformers accelerate bitsandbytes fastapi uvicorn pydantic pyngrok
    ```
-5. Colab blocks direct access to `localhost`, so expose the server with a tunnel. [ngrok](https://ngrok.com) is a simple option (free account, needs an auth token):
+
+5. Start the server in the background, then open the printed `public_url` link:
    ```python
-   from pyngrok import ngrok
-   ngrok.set_auth_token("YOUR_NGROK_TOKEN")
-   public_url = ngrok.connect(7860)
-   print(public_url)
-   ```
-6. Start the server in the background, then open the printed `public_url` link:
-   ```python
-   !nohup python server.py &
+   !python server.py
    ```
 
 Keep the Colab tab open — the session, and the server, stop once it disconnects or sits idle too long. A tunnel link is reachable by anyone who has it, so don't leave it running longer than you need, and don't share it publicly.
