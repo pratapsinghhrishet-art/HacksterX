@@ -113,13 +113,6 @@ Keep the Colab tab open — the session, and the server, stop once it disconnect
 | `GET` | `/api/chats` | Read saved chats |
 | `POST` | `/api/chats` | Replace saved chats |
 
-## Security notes
-
-This is a learning project and is **not ready for public hosting**.
-
-- There is no login. Anyone who can reach the server can read or overwrite all chats.
-- The server listens on `0.0.0.0`, so other devices on your network may reach it. Change this to `127.0.0.1` in `server.py` for local use only.
-- Do not type passwords or other secrets into the chat.
 
 ## Responsible use
 
