@@ -1,6 +1,7 @@
 # HacksterX
 
-An AI chat assistant for cybersecurity, performing attacks and hacking topics. It runs Dolphin3.0-Llama3.1-8B as the base model on your own GPU
+An AI chat assistant for cybersecurity, performing attacks and hacking topics. It runs Dolphin3.0-Llama3.1-8B as the base model on your own GPU. Purpose of
+this project is to Spread educational content about cyber attacks,How they actually work.
 
 ## Features
 
